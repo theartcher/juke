@@ -1,3 +1,3 @@
-# juke
+# Juke app
 
-A new Flutter project.
+The Flutter app for Juke. See the [main README](../../README.md) for setup and deployment.
