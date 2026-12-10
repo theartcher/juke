@@ -56,7 +56,7 @@ jobs:
         run: flutter pub get
 
       - name: Build web app
-        run: flutter build web --release --base-href "/"
+        run: flutter build web --release --base-href "/juke/"
 
       - name: Add GitHub Pages fallback
         run: cp build/web/index.html build/web/404.html
