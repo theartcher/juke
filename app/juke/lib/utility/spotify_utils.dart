@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,12 @@ class SpotifyUtils {
       'playlist-read-private,playlist-read-collaborative';
 
   static final _playlistIdRegex = RegExp(r'playlist/([a-zA-Z0-9]+)');
+
+  /// How long the user gets to finish the Spotify login popup.
+  static const _loginTimeout = Duration(minutes: 2);
+
+  /// How long to wait for the Spotify Web API before giving up.
+  static const _requestTimeout = Duration(seconds: 20);
   static Future<void>? _remoteConnection;
 
   /// Connects to Spotify App Remote once per app session.
@@ -69,8 +76,14 @@ class SpotifyUtils {
         clientId: _clientId,
         redirectUrl: _redirectUrl,
         scope: _playlistScope,
+      ).timeout(_loginTimeout);
+    } on PlatformException {
+      return SpotifyFetchResult.needsLogin();
+    } on TimeoutException {
+      return SpotifyFetchResult.error(
+        'Logging in to Spotify took too long. Please try again.',
       );
-    } on PlatformException catch (error) {
+    } catch (_) {
       return SpotifyFetchResult.needsLogin();
     }
 
@@ -78,10 +91,20 @@ class SpotifyUtils {
       'fields':
           'items(items(item(name,external_urls.spotify,uri,album(release_date),artists(name))))',
     });
-    final response = await http.get(
-      uri,
-      headers: {'Authorization': 'Bearer $accessToken'},
-    );
+    final http.Response response;
+    try {
+      response = await http
+          .get(uri, headers: {'Authorization': 'Bearer $accessToken'})
+          .timeout(_requestTimeout);
+    } on TimeoutException {
+      return SpotifyFetchResult.error(
+        'Spotify took too long to respond. Please try again.',
+      );
+    } catch (_) {
+      return SpotifyFetchResult.error(
+        "Couldn't reach Spotify. Check your connection and try again.",
+      );
+    }
 
     switch (response.statusCode) {
       case 200:
@@ -97,8 +120,15 @@ class SpotifyUtils {
         );
     }
 
-    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    final tracks = _parseTracks(decoded);
+    final List<TrackInfo> tracks;
+    try {
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      tracks = _parseTracks(decoded);
+    } catch (_) {
+      return SpotifyFetchResult.error(
+        "Spotify sent a playlist Juke couldn't read. Please try another one.",
+      );
+    }
 
     if (tracks.isEmpty) {
       return SpotifyFetchResult.empty();

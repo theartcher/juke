@@ -1,6 +1,6 @@
 import 'package:juke/models/track_info.dart';
 
-enum SpotifyFetchStatus { success, invalidLink, needsLogin, error }
+enum SpotifyFetchStatus { success, empty, invalidLink, needsLogin, error }
 
 class SpotifyFetchResult {
   final SpotifyFetchStatus status;
@@ -28,8 +28,10 @@ class SpotifyFetchResult {
       SpotifyFetchResult._(SpotifyFetchStatus.error, [], message);
 
   factory SpotifyFetchResult.empty() => const SpotifyFetchResult._(
-    SpotifyFetchStatus.success,
+    SpotifyFetchStatus.empty,
     [],
-    "This playlist contains no songs. Please add some songs to the playlist and try again.",
+    "No songs found in this playlist. Playlists made by Spotify (like mixes "
+    "or Wrapped) don't share their songs, so copy them into a playlist of "
+    "your own and try again.",
   );
 }

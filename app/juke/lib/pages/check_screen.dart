@@ -140,7 +140,25 @@ class _CheckScreenState extends State<CheckScreen> {
                           fontSize: subHeaderTextSize,
                         ),
                       ),
-                      if (!hasTracks) SpinKitDualRing(color: primaryColor),
+                      // No tracks at all (e.g. the page was reloaded and
+                      // the deck is gone): explain instead of spinning.
+                      if (store.totalTracks == 0) ...[
+                        Text(
+                          'There are no cards to check. Go back and paste a '
+                          'playlist to build a new deck.',
+                          style: TextStyle(
+                            fontFamily: jetBrainsMonoFamily,
+                            color: secondaryColor,
+                            fontSize: 14,
+                          ),
+                        ),
+                        CustomButton(
+                          text: 'back to start',
+                          onPress: () => context.go(homeRoute),
+                          type: ButtonType.primary,
+                        ),
+                      ] else if (!hasTracks)
+                        SpinKitDualRing(color: primaryColor),
                       if (hasTracks)
                         LayoutBuilder(
                           builder: (context, constraints) {

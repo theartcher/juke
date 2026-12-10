@@ -52,6 +52,11 @@ class _CreateSubScreenState extends State<CreateSubScreen> {
           trackStore.initializeTracks(results.tracks);
           context.go(checkRoute);
           break;
+        case SpotifyFetchStatus.empty:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(results.errorMessage!)),
+          );
+          break;
         case SpotifyFetchStatus.invalidLink:
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -73,7 +78,8 @@ class _CreateSubScreenState extends State<CreateSubScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'An unexpected error occurred while fetching the playlist',
+                results.errorMessage ??
+                    'An unexpected error occurred while fetching the playlist',
               ),
             ),
           );
